@@ -43,14 +43,16 @@ The relationship sign (±) is preserved. The mask is segmented into coherent reg
 
 **Stage 2 — final selection.** From the pool, **all subsets of up to three predictors** are scored by **leave-one-out cross-validated skill (anomaly correlation, ACC)** with a closed-form LOOCV (PRESS); multicollinearity is bounded by **VIF ≤ 5**, and the selected model's skill is tested against chance by a **permutation test**. Keeping the predictor count small (≤ 3) avoids overfitting the short (~45-season) record. The final predictors feed the regression model (**MLR** in the linear repositories, **CatBoost** in the nonlinear ones) — concurrent (L0) terms supplied operationally by the distribution-calibrated C3S-MME forecast, lead terms by observations.
 
+**For CDHD (this summer target)** the deliverable adopts **track A**: two *concurrent (L0)* large-scale drivers — JA 2-m temperature over the tropical North Atlantic and JA 10-m meridional wind over the eastern Indian Ocean — that the C3S-MME forecasts skilfully. This follows Stage 1's concurrent-skill criterion but keeps the predictors physically interpretable and operationally forecastable, rather than taking the lead-time best-subset.
+
 ## Method (pipeline)
 
 | step | script | description |
 |---|---|---|
 | 1 | `src/00_corr_leads.py` | Detrended correlation of the predictand against global climate fields at leads 0–3 months (teleconnection diagnosis). |
 | 2 | `src/01_make_predictor_index.py` | Predictor-pool construction: (observation significance) ∩ (dynamical-ensemble forecast skill) mask → **8-connected clustering (≥100 grid cells, periodic in longitude)** → cosine-latitude area-mean index → greedy collinearity screening (pairwise \|Spearman\| ≤ 0.6) + Southern-Hemisphere exclusion. |
-| 3 | `src/02_select_mlr.py` | Final predictor selection: **best-subset (≤3 predictors)** maximizing **leave-one-out cross-validated skill (ACC)**, with VIF ≤ 5 multicollinearity control. |
-| 4 | `src/03_forecast_hybrid.py` | Forecast / cross-validated skill. (L0 terms, where selected, are supplied by a distribution-calibrated C3S-MME forecast; CDHD uses observed lead predictors.) |
+| 3 | `src/02_select_mlr.py` | Pool-based predictor selection: **best-subset (≤3)** maximizing **LOOCV skill (ACC)** with VIF ≤ 5. *(General/exploratory; the CDHD deliverable uses the track-A concurrent pair below.)* |
+| 4 | `src/03_forecast_hybrid.py` | **CDHD track-A hybrid forecast**: the two concurrent (L0) predictors (JA T2M, JA V10) are supplied by the distribution-calibrated C3S-MME forecast; leave-one-out cross-validated skill (ACC) over 1993–2016. |
 
 ## Selected predictors (final CDHD model)
 
@@ -71,31 +73,30 @@ A warm tropical North Atlantic and anomalous Indian-Ocean low-level southerlies 
 │   ├── 00_corr_leads.py           # teleconnection correlation maps (predictand vs fields, leads 0–3)
 │   ├── 01_make_predictor_index.py # predictor-pool construction (mask → cluster → index → screen)
 │   ├── 02_select_mlr.py           # best-subset MLR selection (LOOCV + VIF)
-│   └── 03_forecast_hybrid.py      # forecast / hybrid skill
-├── data/                          # input data (not included — see data/README.md)
+│   └── 03_forecast_hybrid.py      # track-A CDHD hybrid forecast
+├── data/                          # processed index files INCLUDED (see data/README.md)
 ├── requirements.txt
 └── README.md
 ```
 
 ## Data
 
-Raw datasets are **not included** (size / licensing). Place inputs under `./data/` (or set the path at the top of each script). Required inputs and sources:
+The small **processed index files** that the scripts read are **included under `./data/`** (see `data/README.md`); the raw gridded fields are not distributed. Sources:
 
-- **ERA5** monthly atmospheric fields — Copernicus Climate Data Store (CDS).
-- **Heatwave-day index** `ERA5_JA_HW_index_1979-2024.nc` (ERA5-based), and **SPEI** (`SPEIbase` v2.11) — for the CDHD predictand.
-- **C3S seasonal multi-model** hindcast/forecast (dynamical predictors) — CDS.
-
-See `data/README.md` for the expected file list and format.
+- **ERA5** reanalysis — the CDHD predictand index and the observed track-A predictor indices (JA T2M, JA V10) — Copernicus Climate Data Store (CDS).
+- **C3S seasonal multi-model** forecast of the concurrent L0 predictors (MME + full ensemble) — CDS.
+- **SPEIbase v2.11** — used to derive the CDHD predictand.
 
 ## Usage
 
 ```bash
 pip install -r requirements.txt
-# place inputs under ./data  (see data/README.md)
-python src/00_corr_leads.py           # teleconnection correlations
-python src/01_make_predictor_index.py # build predictor pool
-python src/02_select_mlr.py CDHD      # final MLR selection
-python src/03_forecast_hybrid.py      # forecast / skill
+# the processed index files are already in ./data (see data/README.md)
+python src/03_forecast_hybrid.py      # track-A CDHD hybrid forecast (runs out-of-the-box)
+# the pool-building steps below additionally need the raw ERA5 fields (not distributed):
+# python src/00_corr_leads.py           # teleconnection correlations
+# python src/01_make_predictor_index.py # build predictor pool
+# python src/02_select_mlr.py CDHD      # pool-based selection (exploratory for CDHD)
 ```
 
 ## References
