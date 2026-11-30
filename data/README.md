@@ -33,9 +33,9 @@ For the L0 predictors **JA T2M** and **JA V10**, two forms are required (the pro
 
 Source: C3S seasonal multi-model forecasts — Copernicus CDS.
 
-### Produced by the code (not uploaded)
+### Not used by the track-A forecast
 
-`predictor_accepted_era5.npz` — from `src/01_make_predictor_index.py`.
+`predictor_accepted_era5.npz` (the screened predictor pool) is **not needed** for the track-A CDHD forecast and is not distributed; it is produced by the optional pool-building step `src/01_make_predictor_index.py`.
 
 ## Data sources
 
