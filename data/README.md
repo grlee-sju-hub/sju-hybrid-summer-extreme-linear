@@ -1,7 +1,8 @@
 # Data
 
-Raw datasets are **not distributed** in this repository (size and licensing).
-Place the required inputs in this directory (or edit the path at the top of each script in `../src/`).
+The small **processed index files** that the forecast scripts in `../src/` read are **included in this directory**. The raw gridded ERA5 / C3S fields — used only to *derive* these indices or to rebuild the full predictor pool — are not distributed (size); see the sources below.
+
+> Contains *modified Copernicus Climate Change Service and ERA5 information*; neither the European Commission nor ECMWF is responsible for any use of it.
 
 ## Required inputs
 

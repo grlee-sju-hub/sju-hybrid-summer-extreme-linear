@@ -6,12 +6,16 @@ __pycache__/
 .venv/
 env/
 
-# Data / outputs (not distributed)
+# Data: large/raw files not distributed; small processed index files ARE included
 data/*.nc
 data/*.csv
 data/*.npz
 data/*.xlsx
 !data/README.md
+!data/ERA5_JA_CDHD_index_1979-2024.nc
+!data/era5_JA_trackA_predictors_1979-2024.csv
+!data/c3s_mme_L0_ja.csv
+!data/c3s_ensemble_L0_ja.csv
 
 # OS
 .DS_Store
